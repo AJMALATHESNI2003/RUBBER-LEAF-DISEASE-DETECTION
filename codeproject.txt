@@ -1,0 +1,60 @@
+!pip install ultralytics --upgrade
+!pip install roboflow!pip install roboflow
+
+from roboflow import Roboflow
+rf = Roboflow(api_key="EgHeZCtNB6OYkbmyyCCa")
+project = rf.workspace("rubber-research").project("rubber-leaf-disease-detection")
+version = project.version(8)
+dataset = version.download("yolov8")
+from ultralytics import YOLO
+
+model = YOLO("yolov8s.pt")  # YOLOv8 small model
+model.train(
+    data="/content/Rubber-Leaf-Disease-Detection-8/data.yaml",
+    epochs=10,
+    imgsz=512,
+from ultralytics import YOLO
+model = YOLO("/content/runs/detect/train/weights/best.pt")    batch=16)
+from google.colab import files
+from ultralytics import YOLO
+import cv2
+import os
+
+# Load your trained model
+model = YOLO("/content/runs/detect/train2/weights/best.pt")
+
+# Upload images manually
+uploaded = files.upload()
+
+# Create output folder
+save_folder = "/content/custom-input-results"
+os.makedirs(save_folder, exist_ok=True)
+
+for filename, filedata in uploaded.items():
+    # Save uploaded image locally
+    input_path = os.path.join("/content", filename)
+    with open(input_path, "wb") as f:
+        f.write(filedata)
+
+    # Run detection
+    results = model(input_path, save=True)
+
+    # Save predicted image
+    result_img = results[0].plot()
+    output_path = os.path.join(save_folder, filename)
+
+    cv2.imwrite(output_path, result_img)
+
+    print(f"Processed: {filename}")
+
+print("\n✅ Finished! Download your results from the folder below:")
+print(save_folder)
+from ultralytics import YOLO
+
+# Load trained model
+model = YOLO("/content/runs/detect/train2/weights/best.pt")
+
+# Run prediction on test images (CHANGE the folder name)
+results = model("/content/Rubber-Leaf-Disease-Detection-8/test/images", save=True)
+
+print("✅ Detection completed!")
